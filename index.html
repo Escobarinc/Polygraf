@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POLYGRAF SYSTÉM — Kriminální policie ČR</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0b0e;
+    --bg2: #0f1117;
+    --bg3: #141720;
+    --panel: #0d1018;
+    --border: #1e2433;
+    --border-bright: #2a3650;
+    --red: #e8001c;
+    --red-dim: #6b0010;
+    --blue: #0066ff;
+    --blue-dim: #002266;
+    --blue-bright: #4499ff;
+    --cyan: #00d4ff;
+    --cyan-dim: #003344;
+    --green: #00ff88;
+    --green-dim: #003322;
+    --yellow: #ffcc00;
+    --text: #c8d8f0;
+    --text-dim: #4a5a7a;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Orbitron', monospace;
+    --body: 'Rajdhani', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(0,102,255,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(30,36,51,0.3) 40px, rgba(30,36,51,0.3) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(30,36,51,0.3) 40px, rgba(30,36,51,0.3) 41px);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(180deg, #060810 0%, var(--bg2) 100%);
+    border-bottom: 2px solid var(--red);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blue), var(--red), var(--blue), transparent);
+  }
+  header::after {
+    content: 'DŮVĚRNÉ // CONFIDENTIAL';
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--red-dim);
+    letter-spacing: 3px;
+    opacity: 0.7;
+  }
+
+  .badge-svg {
+    width: 72px;
+    height: 88px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(0,102,255,0.5));
+  }
+
+  .header-text { flex: 1; }
+  .header-text h1 {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .header-text h2 {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--blue-bright);
+    text-shadow: 0 0 20px rgba(0,102,255,0.6);
+    margin: 2px 0;
+  }
+  .header-text p {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .status-text { color: var(--green); letter-spacing: 2px; }
+
+  /* ── MAIN LAYOUT ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue-dim), var(--blue), var(--blue-dim));
+  }
+  .panel-header {
+    padding: 10px 16px;
+    background: rgba(0,0,0,0.4);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-header h3 {
+    font-family: var(--display);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .panel-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 6px var(--blue);
+  }
+  .panel-body { padding: 16px; }
+
+  /* ── WAVEFORM CANVAS ── */
+  .waveform-panel { grid-column: 1 / -1; }
+  .waveform-wrap {
+    padding: 12px 16px;
+    position: relative;
+    background: #060810;
+  }
+  canvas#waveform {
+    width: 100%;
+    height: 80px;
+    display: block;
+    border: 1px solid var(--border);
+  }
+  canvas#waveform2, canvas#waveform3 {
+    width: 100%;
+    height: 50px;
+    display: block;
+    border: 1px solid var(--border);
+    margin-top: 4px;
+  }
+  .channel-label {
+    position: absolute;
+    left: 20px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ── QUESTION INPUT ── */
+  .question-section { display: flex; flex-direction: column; gap: 12px; }
+
+  label.field-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: #060810;
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    border-radius: 1px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue-dim), inset 0 0 20px rgba(0,102,255,0.05);
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: var(--display);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    padding: 12px 20px;
+    border-radius: 1px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.05);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .btn:hover::after { opacity: 1; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-record {
+    background: linear-gradient(135deg, #1a0003, #3a0008);
+    border: 1px solid var(--red);
+    color: var(--red);
+    box-shadow: 0 0 15px rgba(232,0,28,0.2);
+    flex: 1;
+  }
+  .btn-record:hover {
+    background: linear-gradient(135deg, #2a0005, #5a0010);
+    box-shadow: 0 0 25px rgba(232,0,28,0.4);
+  }
+  .btn-record.recording {
+    animation: rec-pulse 1s ease-in-out infinite;
+    border-color: #ff4455;
+    color: #ff4455;
+  }
+  @keyframes rec-pulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(232,0,28,0.3); }
+    50% { box-shadow: 0 0 35px rgba(232,0,28,0.7); }
+  }
+
+  .btn-analyze {
+    background: linear-gradient(135deg, #00113a, #002266);
+    border: 1px solid var(--blue);
+    color: var(--blue-bright);
+    box-shadow: 0 0 15px rgba(0,102,255,0.2);
+    flex: 1;
+  }
+  .btn-analyze:hover {
+    box-shadow: 0 0 25px rgba(0,102,255,0.4);
+  }
+  .btn-analyze:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    padding: 8px 16px;
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+  .btn-clear:hover { border-color: var(--text-dim); color: var(--text); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+
+  /* ── TRANSCRIPT ── */
+  .transcript-box {
+    background: #030508;
+    border: 1px solid var(--border);
+    min-height: 80px;
+    max-height: 140px;
+    overflow-y: auto;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--cyan);
+    position: relative;
+  }
+  .transcript-box.empty::before {
+    content: '// Čeká na hlasový vstup...';
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  .transcript-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--cyan);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ── RESULT ── */
+  .result-display {
+    background: #030508;
+    border: 1px solid var(--border);
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-display::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,102,255,0.03) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .verdict-badge {
+    display: inline-block;
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    padding: 12px 24px;
+    border: 2px solid currentColor;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .verdict-badge.pravda {
+    color: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 30px rgba(0,255,136,0.3), inset 0 0 30px rgba(0,255,136,0.05);
+    text-shadow: 0 0 20px var(--green);
+  }
+  .verdict-badge.lez {
+    color: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 0 30px rgba(232,0,28,0.4), inset 0 0 30px rgba(232,0,28,0.08);
+    text-shadow: 0 0 20px var(--red);
+    animation: lez-flash 0.5s ease-in-out 3;
+  }
+  @keyframes lez-flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .verdict-badge.nejasne {
+    color: var(--yellow);
+    border-color: var(--yellow);
+    box-shadow: 0 0 20px rgba(255,204,0,0.3), inset 0 0 20px rgba(255,204,0,0.05);
+    text-shadow: 0 0 15px var(--yellow);
+  }
+  .verdict-badge.empty { color: var(--text-dim); border-color: var(--border); font-size: 14px; letter-spacing: 4px; }
+
+  /* ── SCORE METER ── */
+  .score-wrap { margin: 12px 0; }
+  .score-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+  .score-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .score-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    transition: width 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+  .score-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+  }
+  .score-fill.low { background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+  .score-fill.mid { background: linear-gradient(90deg, #553300, var(--yellow)); }
+  .score-fill.high { background: linear-gradient(90deg, var(--red-dim), var(--red)); }
+
+  .score-number {
+    font-family: var(--display);
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1;
+    margin: 8px 0 4px;
+  }
+  .score-number span { font-size: 20px; color: var(--text-dim); }
+
+  .reason-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    text-align: left;
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border-left: 2px solid var(--blue-dim);
+  }
+
+  /* ── INDICATORS ── */
+  .indicators-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .indicator {
+    background: #030508;
+    border: 1px solid var(--border);
+    padding: 10px;
+    text-align: center;
+  }
+  .indicator-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .indicator-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .indicator-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 2s ease;
+    border-radius: 2px;
+  }
+  .ind-1 { background: var(--cyan); }
+  .ind-2 { background: var(--red); }
+  .ind-3 { background: var(--yellow); }
+  .ind-4 { background: var(--blue-bright); }
+  .indicator-value {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── SETTINGS ── */
+  .api-key-input {
+    width: 100%;
+    background: #030508;
+    border: 1px solid var(--border-bright);
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 8px 12px;
+    outline: none;
+    letter-spacing: 1px;
+  }
+  .api-key-input:focus { border-color: var(--blue); }
+
+  .btn-save {
+    background: linear-gradient(135deg, #001a00, #003300);
+    border: 1px solid #004400;
+    color: var(--green);
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+    transition: all 0.15s;
+  }
+  .btn-save:hover { border-color: var(--green); }
+  .save-ok { color: var(--green); font-size: 10px; font-family: var(--mono); margin-top: 4px; display: none; }
+
+  /* ── HISTORY ── */
+  .history-list { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-track { background: var(--border); }
+  .history-list::-webkit-scrollbar-thumb { background: var(--blue-dim); }
+
+  .history-item {
+    background: #030508;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-bright);
+    padding: 10px;
+    cursor: pointer;
+    transition: border-left-color 0.15s;
+  }
+  .history-item:hover { border-left-color: var(--blue); }
+  .history-item.pravda { border-left-color: var(--green); }
+  .history-item.lez { border-left-color: var(--red); }
+  .history-item.nejasne { border-left-color: var(--yellow); }
+
+  .hi-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .hi-verdict {
+    font-family: var(--display);
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .hi-verdict.pravda { color: var(--green); }
+  .hi-verdict.lez { color: var(--red); }
+  .hi-verdict.nejasne { color: var(--yellow); }
+  .hi-score { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+  .hi-question {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── LIVE METERS ── */
+  .live-meters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 12px 16px; }
+  .meter-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .meter-label { font-family: var(--mono); font-size: 8px; color: var(--text-dim); letter-spacing: 1px; text-align: center; }
+  .meter-track {
+    width: 20px;
+    height: 60px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+  }
+  .meter-fill {
+    width: 100%;
+    border-radius: 2px;
+    transition: height 0.1s ease;
+  }
+  .m1 { background: linear-gradient(0deg, #00aa55, var(--green)); }
+  .m2 { background: linear-gradient(0deg, #aa0011, var(--red)); }
+  .m3 { background: linear-gradient(0deg, #aa8800, var(--yellow)); }
+  .m4 { background: linear-gradient(0deg, #0044aa, var(--blue-bright)); }
+  .meter-value { font-family: var(--mono); font-size: 9px; color: var(--text); }
+
+  /* ── TIMESTAMP ── */
+  .timestamp {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    text-align: right;
+    padding: 6px 16px;
+    border-top: 1px solid var(--border);
+    letter-spacing: 1px;
+  }
+
+  /* ── LOADING ── */
+  .analyzing-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .analyzing-overlay.active { display: flex; }
+  .analyzing-text {
+    font-family: var(--display);
+    font-size: 16px;
+    letter-spacing: 6px;
+    color: var(--blue-bright);
+    text-shadow: 0 0 20px var(--blue);
+  }
+  .scan-line {
+    width: 300px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .scan-fill {
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--blue), var(--cyan), var(--blue), transparent);
+    width: 60px;
+    animation: scan 1.2s ease-in-out infinite;
+    position: absolute;
+  }
+  @keyframes scan {
+    0% { left: -60px; }
+    100% { left: 300px; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .waveform-panel { grid-column: 1; }
+    .sidebar { display: contents; }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  /* ── REC INDICATOR ── */
+  .rec-indicator {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+  }
+  .rec-indicator.active { display: flex; }
+  .rec-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: pulse-dot 0.8s ease-in-out infinite;
+  }
+
+  /* ── SESSION INFO ── */
+  .session-info {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    padding: 6px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ── CORNER DECORATIONS ── */
+  .corner-deco {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--blue-dim);
+    border-style: solid;
+  }
+  .corner-deco.tl { top: 4px; left: 4px; border-width: 1px 0 0 1px; }
+  .corner-deco.tr { top: 4px; right: 4px; border-width: 1px 1px 0 0; }
+  .corner-deco.bl { bottom: 4px; left: 4px; border-width: 0 0 1px 1px; }
+  .corner-deco.br { bottom: 4px; right: 4px; border-width: 0 1px 1px 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <!-- Police badge SVG inspired by the uploaded badge design -->
+  <svg class="badge-svg" viewBox="0 0 100 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="58" rx="46" ry="56" fill="#0a1a3a" stroke="#1a3a6a" stroke-width="1.5"/>
+    <ellipse cx="50" cy="58" rx="42" ry="52" fill="none" stroke="#2255aa" stroke-width="0.8"/>
+    <!-- Ray background -->
+    <g opacity="0.25">
+      <line x1="50" y1="10" x2="50" y2="106" stroke="#4488ff" stroke-width="0.5"/>
+      <line x1="10" y1="30" x2="90" y2="86" stroke="#4488ff" stroke-width="0.5"/>
+      <line x1="10" y1="86" x2="90" y2="30" stroke="#4488ff" stroke-width="0.5"/>
+      <line x1="14" y1="58" x2="86" y2="58" stroke="#4488ff" stroke-width="0.5"/>
+      <line x1="18" y1="40" x2="82" y2="76" stroke="#4488ff" stroke-width="0.4"/>
+      <line x1="18" y1="76" x2="82" y2="40" stroke="#4488ff" stroke-width="0.4"/>
+    </g>
+    <!-- Wheat/laurel left -->
+    <g stroke="#c8a840" stroke-width="0.8" opacity="0.8">
+      <line x1="14" y1="70" x2="22" y2="55"/>
+      <line x1="14" y1="70" x2="10" y2="58"/>
+      <line x1="14" y1="70" x2="16" y2="58"/>
+      <line x1="14" y1="70" x2="11" y2="65"/>
+      <line x1="14" y1="70" x2="17" y2="65"/>
+    </g>
+    <!-- Wheat/laurel right -->
+    <g stroke="#c8a840" stroke-width="0.8" opacity="0.8">
+      <line x1="86" y1="70" x2="78" y2="55"/>
+      <line x1="86" y1="70" x2="90" y2="58"/>
+      <line x1="86" y1="70" x2="84" y2="58"/>
+      <line x1="86" y1="70" x2="89" y2="65"/>
+      <line x1="86" y1="70" x2="83" y2="65"/>
+    </g>
+    <!-- Sword -->
+    <rect x="48.5" y="8" width="3" height="50" rx="0.5" fill="#8899bb"/>
+    <rect x="43" y="28" width="14" height="2.5" rx="0.5" fill="#aabbcc"/>
+    <ellipse cx="50" cy="58" rx="3" ry="3" fill="#aabb dd" stroke="#6688aa" stroke-width="1"/>
+    <!-- Banner KRIMINALNI -->
+    <path d="M22 36 Q50 28 78 36 Q78 44 50 44 Q22 44 22 36Z" fill="#1a3a6a" stroke="#2255aa" stroke-width="0.8"/>
+    <text x="50" y="42" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="5.5" fill="#c8d8f0" letter-spacing="1">KRIMINÁLNÍ</text>
+    <!-- Shield -->
+    <path d="M34 46 L34 70 Q34 78 50 82 Q66 78 66 70 L66 46 Z" fill="#0d1a3a" stroke="#2255aa" stroke-width="1"/>
+    <!-- Czech coat of arms simplified: 4 quarters -->
+    <path d="M34 46 L50 46 L50 64 L34 64 Z" fill="#cc0000" opacity="0.8"/>
+    <path d="M50 46 L66 46 L66 64 L50 64 Z" fill="#ffffff" opacity="0.7"/>
+    <path d="M34 64 L50 64 L50 82 Q42 80 34 74 Z" fill="#ffffff" opacity="0.7"/>
+    <path d="M50 64 L66 64 L66 74 Q58 80 50 82 Z" fill="#cc0000" opacity="0.8"/>
+    <text x="42" y="58" text-anchor="middle" font-size="8" fill="white" opacity="0.7">🦁</text>
+    <text x="58" y="58" text-anchor="middle" font-size="6" fill="#cc2200" opacity="0.8">✦</text>
+    <!-- Banner POLICIE -->
+    <path d="M22 78 Q50 86 78 78 Q78 70 50 70 Q22 70 22 78Z" fill="#1a3a6a" stroke="#2255aa" stroke-width="0.8"/>
+    <text x="50" y="77" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="5.5" fill="#c8d8f0" letter-spacing="1">POLICIE</text>
+    <!-- Scales of justice -->
+    <line x1="50" y1="82" x2="50" y2="94" stroke="#8899bb" stroke-width="1.2"/>
+    <line x1="34" y1="87" x2="66" y2="87" stroke="#8899bb" stroke-width="1"/>
+    <circle cx="34" cy="87" r="3" fill="none" stroke="#8899bb" stroke-width="0.8"/>
+    <circle cx="66" cy="87" r="3" fill="none" stroke="#8899bb" stroke-width="0.8"/>
+    <!-- Badge number -->
+    <rect x="32" y="107" width="36" height="12" rx="1" fill="#0a1428" stroke="#2255aa" stroke-width="0.8"/>
+    <text x="50" y="116" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6" fill="#4499ff" letter-spacing="2">POLYGRAF</text>
+  </svg>
+
+  <div class="header-text">
+    <h1>Česká republika — Kriminální policie</h1>
+    <h2>POLYGRAF SYSTÉM</h2>
+    <p>Verze 4.2.1 // Detekce nepravdivých výpovědí // Klasifikace: TAJNÉ</p>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span class="status-text">SYSTÉM ONLINE</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- LEFT: MAIN PANEL -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- WAVEFORM -->
+    <div class="panel waveform-panel">
+      <div class="panel-header">
+        <div class="panel-dot"></div>
+        <h3>Fyziologický monitor</h3>
+        <div style="margin-left:auto;display:flex;gap:16px;align-items:center;">
+          <div class="rec-indicator" id="recIndicator">
+            <div class="rec-dot"></div>
+            <span>NAHRÁVÁM</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--text-dim);" id="timerDisplay">00:00</span>
+        </div>
+      </div>
+      <div class="waveform-wrap" style="position:relative;">
+        <span class="channel-label" style="top:14px;">CH1 / GSR</span>
+        <canvas id="waveform" height="80"></canvas>
+        <span class="channel-label" style="top:98px;">CH2 / RESP</span>
+        <canvas id="waveform2" height="50"></canvas>
+        <span class="channel-label" style="top:155px;">CH3 / HLAS</span>
+        <canvas id="waveform3" height="50"></canvas>
+      </div>
+      <div class="live-meters">
+        <div class="meter-col">
+          <span class="meter-label">STRES</span>
+          <div class="meter-track"><div class="meter-fill m2" id="m-stress" style="height:20%"></div></div>
+          <span class="meter-value" id="mv-stress">20</span>
+        </div>
+        <div class="meter-col">
+          <span class="meter-label">GSR</span>
+          <div class="meter-track"><div class="meter-fill m1" id="m-gsr" style="height:35%"></div></div>
+          <span class="meter-value" id="mv-gsr">35</span>
+        </div>
+        <div class="meter-col">
+          <span class="meter-label">DECH</span>
+          <div class="meter-track"><div class="meter-fill m3" id="m-resp" style="height:55%"></div></div>
+          <span class="meter-value" id="mv-resp">55</span>
+        </div>
+        <div class="meter-col">
+          <span class="meter-label">HLAS</span>
+          <div class="meter-track"><div class="meter-fill m4" id="m-voice" style="height:10%"></div></div>
+          <span class="meter-value" id="mv-voice">10</span>
+        </div>
+      </div>
+      <div class="session-info">
+        <span id="sessionId">SESSION: KP-2026-<span id="sesNum"></span></span>
+        <span id="clockDisplay"></span>
+      </div>
+    </div>
+
+    <!-- QUESTION + RECORD -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot" style="background:var(--red);box-shadow:0 0 6px var(--red);"></div>
+        <h3>Výslech — vstup</h3>
+      </div>
+      <div class="panel-body question-section">
+        <div>
+          <label class="field-label">// OTÁZKA VYSLÝCHAJÍCÍHO</label>
+          <input type="text" id="questionInput" placeholder="Zadejte otázku pro vyslýchaného...">
+        </div>
+        <div>
+          <label class="field-label">// PŘEPIS VÝPOVĚDI</label>
+          <div class="transcript-box empty" id="transcriptBox"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-record" id="btnRecord" onclick="toggleRecord()">
+            <span id="micIcon">⏺</span>
+            <span id="btnRecordText">START NAHRÁVÁNÍ</span>
+          </button>
+          <button class="btn btn-analyze" id="btnAnalyze" onclick="analyzeResponse()" disabled>
+            <span>⚡</span>
+            <span>ANALYZOVAT</span>
+          </button>
+          <button class="btn btn-clear" onclick="clearAll()">CLR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan);"></div>
+        <h3>Výsledek analýzy</h3>
+      </div>
+      <div class="panel-body">
+        <div class="result-display" id="resultDisplay">
+          <div class="corner-deco tl"></div>
+          <div class="corner-deco tr"></div>
+          <div class="corner-deco bl"></div>
+          <div class="corner-deco br"></div>
+          <div class="verdict-badge empty" id="verdictBadge">ČEKÁM NA DATA</div>
+          <div class="score-wrap" id="scoreWrap" style="display:none;">
+            <div class="score-label">VĚROHODNOST VÝPOVĚDI</div>
+            <div class="score-number" id="scoreNumber">—<span>%</span></div>
+            <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+          </div>
+          <div class="reason-text" id="reasonText" style="display:none;"></div>
+        </div>
+        <div class="indicators-grid" id="indicatorsGrid" style="display:none;">
+          <div class="indicator">
+            <span class="indicator-label">VÁHAVOST</span>
+            <div class="indicator-bar"><div class="indicator-fill ind-2" id="ind1"></div></div>
+            <span class="indicator-value" id="indv1">—</span>
+          </div>
+          <div class="indicator">
+            <span class="indicator-label">VYHÝBAVOST</span>
+            <div class="indicator-bar"><div class="indicator-fill ind-3" id="ind2"></div></div>
+            <span class="indicator-value" id="indv2">—</span>
+          </div>
+          <div class="indicator">
+            <span class="indicator-label">KONTRADIKTE</span>
+            <div class="indicator-bar"><div class="indicator-fill ind-2" id="ind3"></div></div>
+            <span class="indicator-value" id="indv3">—</span>
+          </div>
+          <div class="indicator">
+            <span class="indicator-label">PŘÍMOČAROST</span>
+            <div class="indicator-bar"><div class="indicator-fill ind-1" id="ind4"></div></div>
+            <span class="indicator-value" id="indv4">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="timestamp" id="analysisTimestamp">// Čeká na výpověď</div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- SETTINGS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot" style="background:var(--yellow);box-shadow:0 0 6px var(--yellow);"></div>
+        <h3>Konfigurace</h3>
+      </div>
+      <div class="panel-body">
+        <label class="field-label">// GEMINI API KLÍČ</label>
+        <input type="password" class="api-key-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="btn-save" onclick="saveKey()">✓ ULOŽIT KLÍČ</button>
+        <div class="save-ok" id="saveOk">✓ Klíč uložen do localStorage</div>
+        <div style="margin-top:12px;font-family:var(--mono);font-size:9px;color:var(--text-dim);line-height:1.8;letter-spacing:1px;">
+          // Klíč je uložen pouze lokálně<br>
+          // Model: gemini-2.0-flash<br>
+          // Mikrofon: Web Speech API<br>
+          // Prohlížeč: Chrome doporučen
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel" style="flex:1;">
+      <div class="panel-header">
+        <div class="panel-dot"></div>
+        <h3>Historie session</h3>
+        <span style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--text-dim);" id="histCount">0 záznamů</span>
+      </div>
+      <div class="panel-body" style="padding:8px;">
+        <div class="history-list" id="historyList">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);text-align:center;padding:20px;">
+            // Žádná data
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ANALYZING OVERLAY -->
+<div class="analyzing-overlay" id="analyzingOverlay">
+  <svg width="80" height="98" viewBox="0 0 100 122" fill="none" style="opacity:0.7;filter:drop-shadow(0 0 20px rgba(0,102,255,0.8))">
+    <ellipse cx="50" cy="58" rx="46" ry="56" fill="#0a1a3a" stroke="#2255aa" stroke-width="1.5"/>
+    <rect x="48.5" y="8" width="3" height="50" rx="0.5" fill="#8899bb"/>
+    <rect x="43" y="28" width="14" height="2.5" rx="0.5" fill="#aabbcc"/>
+    <path d="M22 36 Q50 28 78 36 Q78 44 50 44 Q22 44 22 36Z" fill="#1a3a6a" stroke="#2255aa" stroke-width="0.8"/>
+    <text x="50" y="42" text-anchor="middle" font-family="monospace" font-size="5.5" fill="#c8d8f0" letter-spacing="1">KRIMINÁLNÍ</text>
+    <path d="M34 46 L34 70 Q34 78 50 82 Q66 78 66 70 L66 46 Z" fill="#0d1a3a" stroke="#2255aa" stroke-width="1"/>
+    <path d="M22 78 Q50 86 78 78 Q78 70 50 70 Q22 70 22 78Z" fill="#1a3a6a" stroke="#2255aa" stroke-width="0.8"/>
+    <text x="50" y="77" text-anchor="middle" font-family="monospace" font-size="5.5" fill="#c8d8f0" letter-spacing="1">POLICIE</text>
+  </svg>
+  <div class="analyzing-text">ANALYZUJI VÝPOVĚĎ</div>
+  <div class="scan-line"><div class="scan-fill"></div></div>
+  <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:2px;" id="analyzeStatus">Inicializace...</div>
+</div>
+
+<script>
+// ── STATE ──
+let recognition = null;
+let isRecording = false;
+let transcript = '';
+let apiKey = localStorage.getItem('gemini_api_key') || '';
+let history = [];
+let sessionId = Math.floor(Math.random() * 9000 + 1000);
+let recordTimer = null;
+let recordSeconds = 0;
+let animFrames = {};
+
+// ── INIT ──
+document.getElementById('sesNum').textContent = sessionId;
+document.getElementById('apiKeyInput').value = apiKey;
+startClock();
+startWaveforms();
+startMeterAnimation();
+
+function startClock() {
+  function tick() {
+    const now = new Date();
+    document.getElementById('clockDisplay').textContent =
+      now.toLocaleTimeString('cs-CZ', {hour:'2-digit',minute:'2-digit',second:'2-digit'}) + ' // ' +
+      now.toLocaleDateString('cs-CZ');
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ── WAVEFORMS ──
+function startWaveforms() {
+  const canvases = ['waveform','waveform2','waveform3'];
+  const colors = ['#00ff88','#4499ff','#ffcc00'];
+  const speeds = [0.03, 0.02, 0.05];
+  const amps   = [20, 15, 12];
+  const offsets = [0, Math.PI/2, Math.PI/3];
+
+  canvases.forEach((id, i) => {
+    const canvas = document.getElementById(id);
+    const ctx = canvas.getContext('2d');
+    let t = 0;
+    let data = new Array(300).fill(0);
+
+    function draw() {
+      canvas.width = canvas.offsetWidth;
+      const W = canvas.width, H = canvas.height;
+      ctx.fillStyle = '#030508';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(30,36,51,0.8)';
+      ctx.lineWidth = 0.5;
+      for (let x = 0; x < W; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 20) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Generate new sample
+      const isRec = isRecording;
+      const noise = isRec ? (Math.random() - 0.5) * amps[i] * 2 : 0;
+      const wave = isRec
+        ? Math.sin(t * speeds[i] * 60 + offsets[i]) * amps[i] + noise
+        : Math.sin(t * speeds[i] * 20 + offsets[i]) * (amps[i] * 0.3);
+
+      data.push(H/2 - wave);
+      if (data.length > W) data.shift();
+
+      // Draw line
+      ctx.beginPath();
+      ctx.strokeStyle = colors[i];
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = colors[i];
+      ctx.shadowBlur = 4;
+      data.forEach((y, x) => {
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      t++;
+      animFrames[id] = requestAnimationFrame(draw);
+    }
+    draw();
+  });
+}
+
+// ── METER ANIMATION ──
+function startMeterAnimation() {
+  const meterIds = ['m-stress','m-gsr','m-resp','m-voice'];
+  const valIds   = ['mv-stress','mv-gsr','mv-resp','mv-voice'];
+  const baseVals = [20, 35, 55, 10];
+
+  function update() {
+    meterIds.forEach((id, i) => {
+      const base = isRecording ? baseVals[i] + 20 : baseVals[i];
+      const noise = (Math.random() - 0.5) * (isRecording ? 20 : 8);
+      const val = Math.max(5, Math.min(95, base + noise));
+      document.getElementById(id).style.height = val + '%';
+      document.getElementById(valIds[i]).textContent = Math.round(val);
+    });
+    setTimeout(update, isRecording ? 120 : 400);
+  }
+  update();
+}
+
+// ── SPEECH RECOGNITION ──
+function toggleRecord() {
+  if (!isRecording) startRecording();
+  else stopRecording();
+}
+
+function startRecording() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Web Speech API není podporován. Použijte Google Chrome.');
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = 'cs-CZ';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    let final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t;
+      else interim += t;
+    }
+    transcript += final;
+    updateTranscript(transcript + interim);
+  };
+
+  recognition.onerror = (e) => {
+    console.error('Speech error:', e.error);
+    if (e.error !== 'no-speech') stopRecording();
+  };
+
+  recognition.start();
+  isRecording = true;
+  recordSeconds = 0;
+
+  document.getElementById('btnRecord').classList.add('recording');
+  document.getElementById('btnRecordText').textContent = 'STOP NAHRÁVÁNÍ';
+  document.getElementById('micIcon').textContent = '⏹';
+  document.getElementById('recIndicator').classList.add('active');
+
+  recordTimer = setInterval(() => {
+    recordSeconds++;
+    const m = String(Math.floor(recordSeconds/60)).padStart(2,'0');
+    const s = String(recordSeconds % 60).padStart(2,'0');
+    document.getElementById('timerDisplay').textContent = m + ':' + s;
+  }, 1000);
+}
+
+function stopRecording() {
+  if (recognition) { recognition.stop(); recognition = null; }
+  isRecording = false;
+  clearInterval(recordTimer);
+
+  document.getElementById('btnRecord').classList.remove('recording');
+  document.getElementById('btnRecordText').textContent = 'START NAHRÁVÁNÍ';
+  document.getElementById('micIcon').textContent = '⏺';
+  document.getElementById('recIndicator').classList.remove('active');
+
+  if (transcript.trim()) {
+    document.getElementById('btnAnalyze').disabled = false;
+  }
+}
+
+function updateTranscript(text) {
+  const box = document.getElementById('transcriptBox');
+  box.classList.remove('empty');
+  box.innerHTML = text + (isRecording ? '<span class="transcript-cursor"></span>' : '');
+}
+
+// ── ANALYSIS ──
+async function analyzeResponse() {
+  if (!apiKey) { alert('Zadejte Gemini API klíč v nastavení.'); return; }
+  if (!transcript.trim()) { alert('Nejprve nahrajte výpověď.'); return; }
+
+  const question = document.getElementById('questionInput').value || '(otázka nezadána)';
+  const overlay = document.getElementById('analyzingOverlay');
+  overlay.classList.add('active');
+
+  const statuses = [
+    'Načítám parametry výpovědi...',
+    'Analyzuji fyziologické vzorce...',
+    'Srovnávám s databází výpovědí...',
+    'Hodnotím věrohodnost...',
+    'Generuji výsledek...'
+  ];
+  let si = 0;
+  const statusInterval = setInterval(() => {
+    document.getElementById('analyzeStatus').textContent = statuses[si++ % statuses.length];
+  }, 600);
+
+  const prompt = `Jsi zkušený polygrafista a forenzní lingvista Kriminální policie ČR. Analyzuj následující výpověď na otázku.
+
+Otázka vyslýchajícího: "${question}"
+
+Výpověď: "${transcript}"
+
+Hodnoť tyto parametry:
+1. Věrohodnost celková (0=absolutní lež, 100=absolutní pravda)
+2. Váhavost (0-100, 100=velmi váhavý)
+3. Vyhýbavost (0-100, 100=velmi vyhýbavý)  
+4. Kontradikte (0-100, 100=mnoho rozporů)
+5. Přímočarost (0-100, 100=velmi přímý)
+
+Verdikt musí být přesně: PRAVDA (score >= 65), LEŽ (score <= 35), nebo NEJASNÉ (score 36-64).
+
+Vrať POUZE JSON bez jakéhokoliv dalšího textu nebo markdown:
+{"score": number, "verdict": "PRAVDA|LEŽ|NEJASNÉ", "reason": "krátké česky vysvětlení max 2 věty", "vahavost": number, "vyhybavost": number, "kontradikte": number, "primocarost": number}`;
+
+  try {
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash-lite',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3,
+        max_tokens: 500
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    let raw = data.choices[0].message.content;
+    raw = raw.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(raw);
+
+    clearInterval(statusInterval);
+    overlay.classList.remove('active');
+    displayResult(result, question);
+
+  } catch (err) {
+    clearInterval(statusInterval);
+    overlay.classList.remove('active');
+    alert('Chyba analýzy: ' + err.message);
+  }
+}
+
+function displayResult(result, question) {
+  const score = Math.max(0, Math.min(100, result.score));
+  const verdict = result.verdict.toUpperCase();
+
+  // Verdict badge
+  const badge = document.getElementById('verdictBadge');
+  badge.textContent = verdict;
+  badge.className = 'verdict-badge';
+  if (verdict === 'PRAVDA') badge.classList.add('pravda');
+  else if (verdict === 'LEŽ') badge.classList.add('lez');
+  else badge.classList.add('nejasne');
+
+  // Score
+  document.getElementById('scoreWrap').style.display = 'block';
+  document.getElementById('scoreNumber').innerHTML = score + '<span>%</span>';
+  const fill = document.getElementById('scoreFill');
+  fill.style.width = score + '%';
+  fill.className = 'score-fill';
+  if (score <= 35) fill.classList.add('high');
+  else if (score <= 65) fill.classList.add('mid');
+  else fill.classList.add('low');
+
+  // Reason
+  const reason = document.getElementById('reasonText');
+  reason.style.display = 'block';
+  reason.textContent = '// ' + (result.reason || 'Analýza dokončena.');
+
+  // Indicators
+  document.getElementById('indicatorsGrid').style.display = 'grid';
+  const inds = [
+    { id: 'ind1', vid: 'indv1', val: result.vahavost || 50 },
+    { id: 'ind2', vid: 'indv2', val: result.vyhybavost || 50 },
+    { id: 'ind3', vid: 'indv3', val: result.kontradikte || 50 },
+    { id: 'ind4', vid: 'indv4', val: result.primocarost || 50 }
+  ];
+  setTimeout(() => {
+    inds.forEach(ind => {
+      document.getElementById(ind.id).style.width = ind.val + '%';
+      document.getElementById(ind.vid).textContent = ind.val;
+    });
+  }, 100);
+
+  // Timestamp
+  const now = new Date();
+  document.getElementById('analysisTimestamp').textContent =
+    `// Analýza dokončena: ${now.toLocaleTimeString('cs-CZ')} — Případ #KP-2026-${sessionId}`;
+
+  // History
+  addToHistory(question, transcript, result, score, verdict);
+}
+
+function addToHistory(question, answer, result, score, verdict) {
+  history.unshift({ question, answer, result, score, verdict, time: new Date() });
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  document.getElementById('histCount').textContent = history.length + ' záznamů';
+
+  if (!history.length) {
+    list.innerHTML = '<div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);text-align:center;padding:20px;">// Žádná data</div>';
+    return;
+  }
+
+  list.innerHTML = history.map((h, i) => {
+    const cls = h.verdict === 'PRAVDA' ? 'pravda' : h.verdict === 'LEŽ' ? 'lez' : 'nejasne';
+    const t = h.time.toLocaleTimeString('cs-CZ', {hour:'2-digit',minute:'2-digit'});
+    return `<div class="history-item ${cls}" onclick="loadHistory(${i})">
+      <div class="hi-meta">
+        <span class="hi-verdict ${cls}">${h.verdict}</span>
+        <span class="hi-score">${h.score}% // ${t}</span>
+      </div>
+      <div class="hi-question">${h.question}</div>
+    </div>`;
+  }).join('');
+}
+
+function loadHistory(i) {
+  const h = history[i];
+  document.getElementById('questionInput').value = h.question;
+  transcript = h.answer;
+  updateTranscript(h.answer);
+  document.getElementById('btnAnalyze').disabled = false;
+  displayResult(h.result, h.question);
+}
+
+// ── SETTINGS ──
+function saveKey() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('gemini_api_key', apiKey);
+  const ok = document.getElementById('saveOk');
+  ok.style.display = 'block';
+  setTimeout(() => ok.style.display = 'none', 2000);
+}
+
+// ── CLEAR ──
+function clearAll() {
+  transcript = '';
+  document.getElementById('transcriptBox').textContent = '';
+  document.getElementById('transcriptBox').classList.add('empty');
+  document.getElementById('questionInput').value = '';
+  document.getElementById('btnAnalyze').disabled = true;
+  document.getElementById('verdictBadge').textContent = 'ČEKÁM NA DATA';
+  document.getElementById('verdictBadge').className = 'verdict-badge empty';
+  document.getElementById('scoreWrap').style.display = 'none';
+  document.getElementById('reasonText').style.display = 'none';
+  document.getElementById('indicatorsGrid').style.display = 'none';
+  document.getElementById('analysisTimestamp').textContent = '// Čeká na výpověď';
+  document.getElementById('timerDisplay').textContent = '00:00';
+  if (isRecording) stopRecording();
+}
+</script>
+</body>
+</html>
